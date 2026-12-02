@@ -762,8 +762,8 @@ const avOk=i=>AVATARS[i]&&!(AVATARS[i].k==='img'&&!AVATARS[i].src);
 const meBadge=()=>S.settings.avatar!=null&&avOk(S.settings.avatar)?`<span class="avb">${avatarSvg(S.settings.avatar,44)}</span>`:(S.settings.name?esc(initials(S.settings.name)):ic('user',20));
 
 /* ---------- versiune / actualizare ---------- */
-const APP_VER='5.16';
-const NEWS=['Diriginție: Portofoliul dirigintelui (procese-verbale, dosar, fișiere PDF/Word/Excel, sincronizate)','Orar: fără clopoțel (orele și pauzele sunt în Setări) · media din Note nu se mai taie','Fișa elevului: conținutul nu se mai mișcă pe lateral','Prima pagină: ultimul import stă jos, lipit de margine','Diriginție: comutator Absențe / Note, cu toate disciplinele în stânga','Icon nou'];
+const APP_VER='5.17';
+const NEWS=['Datele de exemplu nu se mai pot încărca peste datele sincronizate','Diriginție: Portofoliul dirigintelui (procese-verbale, dosar, fișiere PDF/Word/Excel, sincronizate)','Orar: fără clopoțel (orele și pauzele sunt în Setări) · media din Note nu se mai taie','Fișa elevului: conținutul nu se mai mișcă pe lateral','Prima pagină: ultimul import stă jos, lipit de margine','Diriginție: comutator Absențe / Note, cu toate disciplinele în stânga','Icon nou'];
 function checkUpdate(){fetch('./?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}).catch(()=>{})}
 function showUpd(v){const b=$('#upd');b.innerHTML=`<div class="grow"><b>Versiune nouă · ${esc(v)}</b><div class="sub" style="margin:0">Atinge pentru actualizare</div></div><button class="btn sm pri" data-a="doUpd">Actualizează</button>`;b.classList.add('show')}
 
@@ -1558,7 +1558,7 @@ function shSync(){
 const A={
   tab:d=>{ui.tab=d.t;$('#main').scrollTo(0,0);render(true)},
   close:()=>closeSheet(),
-  demo:()=>{if(live('classes').length&&!confirm('Încarci datele de exemplu peste datele existente?'))return;loadDemo();migrate();toast('Date de exemplu încărcate');ui.tab='azi';if(sheetFn)closeSheet();render(true)},
+  demo:()=>{if(SY.token){alert('Datele de exemplu nu se pot încărca cât timp sincronizarea cu GitHub e pornită, pentru că s-ar amesteca cu datele reale.');return}if(live('classes').length&&!confirm('Încarci datele de exemplu peste datele existente?'))return;loadDemo();migrate();toast('Date de exemplu încărcate');ui.tab='azi';if(sheetFn)closeSheet();render(true)},
   cls:d=>{ui.cls=d.id;const c=byId('classes',d.id);ui.lastCls={...(ui.lastCls||{}),[c.name]:d.id};render(false)},per:d=>{ui.per=d.id;render(false)},cv:d=>{ui.cv=d.v;render(false)},
   student:d=>{ui.gd=null;ui.convK=null;openSheet(()=>shStudent(d.id))},
   pickStudent:d=>openSheet(()=>shPick(d.c)),
