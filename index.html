@@ -762,8 +762,8 @@ const avOk=i=>AVATARS[i]&&!(AVATARS[i].k==='img'&&!AVATARS[i].src);
 const meBadge=()=>S.settings.avatar!=null&&avOk(S.settings.avatar)?`<span class="avb">${avatarSvg(S.settings.avatar,44)}</span>`:(S.settings.name?esc(initials(S.settings.name)):ic('user',20));
 
 /* ---------- versiune / actualizare ---------- */
-const APP_VER='5.20';
-const NEWS=['Sincronizare: nu se mai blochează, iar eroarea rămâne afișată în Setări','Portofoliu: pagină separată în meniu, cu dosare noi pentru teste și documente personale','Portofoliu: fișierele se pot trage direct pe pagină, în dosarul deschis','Datele de exemplu nu se mai pot încărca peste datele sincronizate','Diriginție: Portofoliul dirigintelui (procese-verbale, dosar, fișiere PDF/Word/Excel, sincronizate)','Orar: fără clopoțel (orele și pauzele sunt în Setări) · media din Note nu se mai taie','Fișa elevului: conținutul nu se mai mișcă pe lateral','Prima pagină: ultimul import stă jos, lipit de margine','Diriginție: comutator Absențe / Note, cu toate disciplinele în stânga','Icon nou'];
+const APP_VER='5.21';
+const NEWS=['Limita cererilor de la părinți: se numără doar orele motivate efectiv (din lista completă de absențe)','Sincronizare: nu se mai blochează, iar eroarea rămâne afișată în Setări','Portofoliu: pagină separată în meniu, cu dosare noi pentru teste și documente personale','Portofoliu: fișierele se pot trage direct pe pagină, în dosarul deschis','Datele de exemplu nu se mai pot încărca peste datele sincronizate','Diriginție: Portofoliul dirigintelui (procese-verbale, dosar, fișiere PDF/Word/Excel, sincronizate)','Orar: fără clopoțel (orele și pauzele sunt în Setări) · media din Note nu se mai taie','Fișa elevului: conținutul nu se mai mișcă pe lateral','Prima pagină: ultimul import stă jos, lipit de margine','Diriginție: comutator Absențe / Note, cu toate disciplinele în stânga','Icon nou'];
 function checkUpdate(){fetch('./?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}).catch(()=>{})}
 function showUpd(v){const b=$('#upd');b.innerHTML=`<div class="grow"><b>Versiune nouă · ${esc(v)}</b><div class="sub" style="margin:0">Atinge pentru actualizare</div></div><button class="btn sm pri" data-a="doUpd">Actualizează</button>`;b.classList.add('show')}
 
@@ -1114,11 +1114,17 @@ function vDir(){
    (subjL.length?`<div class="seg dmode"><button class="${DM==='abs'?'on':''}" data-a="dmode" data-v="abs">Absențe</button><button class="${DM==='note'?'on':''}" data-a="dmode" data-v="note">Note</button></div>`:'')+
    (`<div class="cols dirc" style="margin-top:12px"><div class="stack">${DM==='note'?(XL?subjCard(rows,subjL,SJ):''):sit+docsBox+sedBox}</div><div>${list}</div></div>`);
 }
+function absPerDay(seen){const hc=homeroom();if(!hc||!S.ecat||!seen.length)return;const st=studentsOf(hc.id).map(s=>({s,k:normName(s.name).join(' '),w:normName(s.name).slice().sort().join(' ')}));
+  const nw={};let mn='9999';for(const x of seen){const w=x.k.split(' ').sort().join(' ');const m=st.find(o=>o.k===x.k)||st.find(o=>o.w===w);if(!m)continue;(nw[m.s.id]=nw[m.s.id]||[]).push([x.d,x.m?1:0]);if(x.d<mn)mn=x.d}
+  if(!Object.keys(nw).length)return;const old=S.ecat.abs||{};const abs={};
+  for(const sid of new Set([...Object.keys(old),...Object.keys(nw)]))abs[sid]=[...(old[sid]||[]).filter(a=>a[0]<mn),...(nw[sid]||[])];
+  S.ecat={...S.ecat,abs,updatedAt:Date.now()};persist();scheduleSync()}
 const cerMax=()=>Math.max(1,+S.settings.cerMax||40);
 function docCover(sid){
   const ds=live('docs').filter(d=>d.studentId===sid&&d.from);const r={med:0,cer:0,days:false};if(!ds.length)return r;
-  const E=S.ecat,det=E?.detail?.[sid];
-  if(det&&E.date){const ey=+E.date.slice(0,4),em=+E.date.slice(5,7),sy=em>=9?ey:ey-1;
+  const E=S.ecat,det=E?.detail?.[sid],pd=E?.abs?.[sid];
+  if(pd){for(const[iso,m]of pd){if(!m)continue;const hit=ds.filter(d=>iso>=d.from&&iso<=(d.to||d.from));if(hit.some(d=>d.kind==='cer'))r.cer++;else if(hit.some(d=>d.kind==='med'))r.med++}}
+  else if(det&&E.date){const ey=+E.date.slice(0,4),em=+E.date.slice(5,7),sy=em>=9?ey:ey-1;
     for(const x of det)for(const a of String(x.a||'').split(',')){const t=a.trim();if(!t)continue;const[dd,mm]=t.split('.').map(Number);if(!mm||!dd)continue;
       const iso=`${mm>=9?sy:sy+1}-${pad(mm)}-${pad(dd)}`;const hit=ds.filter(d=>iso>=d.from&&iso<=(d.to||d.from));
       if(hit.some(d=>d.kind==='cer'))r.cer++;else if(hit.some(d=>d.kind==='med'))r.med++}}
@@ -1281,7 +1287,7 @@ function shImport(){
      ${Object.entries(by).map(([k,n])=>`<div class="sub">${k}: ${n}</div>`).join('')}${P.dup?`<div class="sub">${P.dup} există deja · sărite</div>`:''}${P.other?`<div class="sub">${P.other} puse de alți profesori sau la purtare · sărite</div>`:''}
      ${mk.length?`<div class="sub" style="color:var(--warn)">Nepotrivite: ${mk.slice(0,6).map(([k,n])=>esc(k)+(n>1?' ('+n+')':'')).join(', ')}${mk.length>6?'…':''}</div>`:''}</div>
      <button class="btn pri" data-a="impGrades" ${P.plan.length||P.conf.length?'':'disabled'}>Importă${P.conf.length?' și confirmă':''}</button><button class="btn" data-a="impBack">Alt fișier</button></div>`}
-  if(IMP.kind==='abslist'){const P=absListPlan();const by={};P.plan.forEach(x=>{const c=byId('classes',x.classId);const k=c?cLab(c):'?';by[k]=(by[k]||0)+1});const mk=Object.entries(P.miss);const any=P.plan.length+P.upd.length+P.conf.length;
+  if(IMP.kind==='abslist'){const P=absListPlan();const by={};P.plan.forEach(x=>{const c=byId('classes',x.classId);const k=c?cLab(c):'?';by[k]=(by[k]||0)+1});const mk=Object.entries(P.miss);const any=P.plan.length+P.upd.length+P.conf.length+(homeroom()&&S.ecat&&P.seen.length?1:0);
     return sheetHead('Lista de absențe','Absențele de la orele tale')+`<div class="stack"><div class="card" style="padding:14px 16px;background:var(--card2)">
      <div style="font-size:15px"><b>${P.plan.length}</b> absențe noi${P.conf.length?` · <b style="color:#34D27B">${P.conf.length}</b> confirmate ca trecute`:''}${P.upd.length?` · <b>${P.upd.length}</b> motivate între timp`:''}</div>
      ${Object.entries(by).map(([k,n])=>`<div class="sub">${k}: ${n}</div>`).join('')}${P.same?`<div class="sub">${P.same} există deja · sărite</div>`:''}${P.other?`<div class="sub">${P.other} de la alte materii sau clase · sărite</div>`:''}
@@ -1582,7 +1588,7 @@ const A={
   impOpen:()=>{IMP={step:1};openSheet(shImport)},
   impBack:()=>{IMP={step:1};rerenderSheet()},impManual:()=>{IMP.manual=true;rerenderSheet()},
   impGrades:()=>{const P=gradeImportPlan();P.plan.forEach((x,i)=>upsert('grades',{id:uid()+i,...x,done:true}));markDone(P.conf);toast(`${plural(P.plan.length,'notă adăugată','note adăugate')}${P.conf.length?' · '+P.conf.length+' confirmate':''}`);IMP=null;closeSheet();impNext()},
-  impAbsList:()=>{const P=absListPlan();P.plan.forEach((x,i)=>upsert('absences',{id:uid()+i,...x}));P.upd.forEach(a=>{a.motivated=a._mot;delete a._mot;upsert('absences',a)});markDone(P.conf);const ad=autoDocs(P.seen);toast(`${plural(P.plan.length,'absență adăugată','absențe adăugate')}${P.conf.length?' · '+P.conf.length+' confirmate':''}${P.upd.length?' · '+P.upd.length+' motivate':''}${ad?' · '+plural(ad,'document trecut automat','documente trecute automat'):''}`);IMP=null;closeSheet();refresh();impNext()},
+  impAbsList:()=>{const P=absListPlan();P.plan.forEach((x,i)=>upsert('absences',{id:uid()+i,...x}));P.upd.forEach(a=>{a.motivated=a._mot;delete a._mot;upsert('absences',a)});markDone(P.conf);const ad=autoDocs(P.seen);absPerDay(P.seen);toast(`${plural(P.plan.length,'absență adăugată','absențe adăugate')}${P.conf.length?' · '+P.conf.length+' confirmate':''}${P.upd.length?' · '+P.upd.length+' motivate':''}${ad?' · '+plural(ad,'document trecut automat','documente trecute automat'):''}`);IMP=null;closeSheet();refresh();impNext()},
   impPaste:()=>{const t=$('#impt')?.value||'';if(!t.trim()){toast('Lipește mai întâi tabelul');return}prepImport(parseTable(t))},
   impSave:()=>{const r=computeImport();{const hc=homeroom();let k=0;for(const sid in r.det){for(const x of r.det[sid]){if(!x.a)continue;const ds=x.a.split(',').map(y=>anyDate(y.trim())).filter(Boolean);const cs=live('classes').filter(c=>c.name===hc.name&&(normSub(c.subject).includes(normSub(x.s))||normSub(x.s).includes(normSub(c.subject))));const st=byId('students',sid);for(const c of cs){const os=live('students').find(z=>z.classId===c.id&&normName(z.name).join(' ')===normName(st?.name).join(' '));if(!os)continue;live('absences').filter(a=>a.studentId===os.id&&a.done===false&&ds.includes(a.date)).forEach(a=>{a.done=true;upsert('absences',a);k++})}}}if(k)toast(k+' absențe confirmate')}S.ecat={date:today(),rows:r.res,detail:r.det,avg:r.av,cond:r.co,unmatched:r.un,updatedAt:Date.now()};save();toast(`Import reușit · ${Object.keys(r.res).length} elevi`);IMP=null;closeSheet();impNext()},
   dfil:d=>{ui.dfil=d.v;render(false)},
