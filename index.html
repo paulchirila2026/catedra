@@ -762,8 +762,8 @@ const avOk=i=>AVATARS[i]&&!(AVATARS[i].k==='img'&&!AVATARS[i].src);
 const meBadge=()=>S.settings.avatar!=null&&avOk(S.settings.avatar)?`<span class="avb">${avatarSvg(S.settings.avatar,44)}</span>`:(S.settings.name?esc(initials(S.settings.name)):ic('user',20));
 
 /* ---------- versiune / actualizare ---------- */
-const APP_VER='5.19';
-const NEWS=['Portofoliu: pagină separată în meniu, cu dosare noi pentru teste și documente personale','Portofoliu: fișierele se pot trage direct pe pagină, în dosarul deschis','Datele de exemplu nu se mai pot încărca peste datele sincronizate','Diriginție: Portofoliul dirigintelui (procese-verbale, dosar, fișiere PDF/Word/Excel, sincronizate)','Orar: fără clopoțel (orele și pauzele sunt în Setări) · media din Note nu se mai taie','Fișa elevului: conținutul nu se mai mișcă pe lateral','Prima pagină: ultimul import stă jos, lipit de margine','Diriginție: comutator Absențe / Note, cu toate disciplinele în stânga','Icon nou'];
+const APP_VER='5.20';
+const NEWS=['Sincronizare: nu se mai blochează, iar eroarea rămâne afișată în Setări','Portofoliu: pagină separată în meniu, cu dosare noi pentru teste și documente personale','Portofoliu: fișierele se pot trage direct pe pagină, în dosarul deschis','Datele de exemplu nu se mai pot încărca peste datele sincronizate','Diriginție: Portofoliul dirigintelui (procese-verbale, dosar, fișiere PDF/Word/Excel, sincronizate)','Orar: fără clopoțel (orele și pauzele sunt în Setări) · media din Note nu se mai taie','Fișa elevului: conținutul nu se mai mișcă pe lateral','Prima pagină: ultimul import stă jos, lipit de margine','Diriginție: comutator Absențe / Note, cu toate disciplinele în stânga','Icon nou'];
 function checkUpdate(){fetch('./?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}).catch(()=>{})}
 function showUpd(v){const b=$('#upd');b.innerHTML=`<div class="grow"><b>Versiune nouă · ${esc(v)}</b><div class="sub" style="margin:0">Atinge pentru actualizare</div></div><button class="btn sm pri" data-a="doUpd">Actualizează</button>`;b.classList.add('show')}
 
@@ -1007,7 +1007,7 @@ function vSet(){
   const s=S.settings;const cs=live('classes').sort((a,b)=>a.name.localeCompare(b.name,'ro',{numeric:true}));
   const sec=(t,body)=>`<div><div class="sec">${t}</div><div class="card set" style="padding:4px 18px;margin-top:8px">${body}</div></div>`;
   const li=(icon,col,title,sub,a,extra='')=>`<button class="li" data-a="${a}" ${extra}><div class="ico" style="background:${col}">${ic(icon,18)}</div><div class="grow"><div class="nm">${title}</div>${sub?`<div class="sub">${sub}</div>`:''}</div><span class="dim">${ic('cr',18)}</span></button>`;
-  const syncSub=SY.token&&SY.owner?`${esc(SY.owner)}/${esc(SY.repo)} · ${SY.last?'ultima: '+new Date(SY.last).toLocaleString('ro-RO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'nesincronizat'}`:'Neconfigurată';
+  const syncSub=SY.token&&SY.owner?`${esc(SY.owner)}/${esc(SY.repo)} · ${SY.last?'ultima: '+new Date(SY.last).toLocaleString('ro-RO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'nesincronizat'}${SY.err?` · <span style="color:var(--bad)">eroare: ${esc(SY.err)}</span>`:''}${PEND.length?` · ${PEND.length} fișiere de trimis`:''}`:'Neconfigurată';
   return hdr('Catedra','Setări')+`<div class="cols" style="margin-top:14px"><div class="stack">
    ${(()=>{const hc=homeroom();const n=pendingDocs().length;return sec('Diriginție',li('users','#5AA9FF',hc?'Clasa '+esc(hc.name):'Alege clasa',hc?`Adeverințe și cereri · ${n?n+' de motivat':'toate motivate'}`:'Adeverințe, cereri, ședințe, observații','tab','data-t="dir"'))})()}
    ${sec('Profil',`<div class="stack" style="padding:14px 0"><div class="fld"><span class="lbl">Avatar</span><div class="avg">${AVATARS.map((a,i)=>!avOk(i)?'':`<button class="avc ${S.settings.avatar===i?'on':''}" data-a="setAv" data-i="${i}" aria-label="${a.n}">${avatarSvg(i,48)}</button>`).join('')}</div></div><div class="fld"><label for="pn">Nume</label><input id="pn" class="in" data-c="name" value="${esc(s.name)}" placeholder="Numele tău" autocomplete="name"></div>
@@ -1362,7 +1362,7 @@ async function pfAct(id,mode){
 }
 /* ---------- fișiere atașate (local + GitHub) ---------- */
 const IDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('catedra-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
-  async tx(mode,fn){const db=await this.open();return new Promise((res)=>{const t=db.transaction('f',mode);const q=fn(t.objectStore('f'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(null)})},
+  async tx(mode,fn){const db=await this.open();return new Promise((res)=>{const t=db.transaction('f',mode);const q=fn(t.objectStore('f'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(null);t.onabort=()=>res(null)})},
   get(k){return this.tx('readonly',s=>s.get(k)).catch(()=>null)},set(k,v){return this.tx('readwrite',s=>s.put(v,k))},del(k){return this.tx('readwrite',s=>s.delete(k)).catch(()=>null)}};
 const PKEY='catedra.pending';let PEND;try{PEND=JSON.parse(localStorage.getItem(PKEY))||[]}catch(e){PEND=[]}
 const savePend=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PEND))}catch(e){}};
@@ -1396,8 +1396,8 @@ async function uploadPending(){
   if(!PEND.length)return;
   for(const f of [...PEND]){const rec=await IDB.get(f.id);if(!rec){PEND=PEND.filter(x=>x.id!==f.id);continue}
     const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(rec.blob)});
-    const p=await fetch(ghUrl(fpath(f)),{method:'PUT',headers:{...ghH(),'Content-Type':'application/json'},body:JSON.stringify({message:`Catedra · fișier ${f.id}`,content:b64})});
-    if(p.ok||p.status===422){PEND=PEND.filter(x=>x.id!==f.id);savePend()}else break}
+    const p=await tf(ghUrl(fpath(f)),{method:'PUT',headers:{...ghH(),'Content-Type':'application/json'},body:JSON.stringify({message:`Catedra · fișier ${f.id}`,content:b64})},240000);
+    if(p.ok||p.status===422){PEND=PEND.filter(x=>x.id!==f.id);savePend()}else throw new Error(`${f.name||f.id} · GitHub ${p.status}`)}
 }
 async function removeFiles(files){
   for(const f of files||[]){IDB.del(f.id);PEND=PEND.filter(x=>x.id!==f.id);savePend();
@@ -1750,29 +1750,30 @@ function merge(a,b){
 const canon=o=>JSON.stringify(COLS.map(c=>[...(o[c]||[])].sort((x,y)=>x.id<y.id?-1:1)))+JSON.stringify(o.settings)+JSON.stringify(o.ecat||null);
 let syncing=false,syncT=null,again=false;
 function scheduleSync(){if(!SY.token||!SY.auto)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(false),3000)}
+let syncAt=0;const tf=(u,o={},ms=45000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))};
 async function syncNow(manual,retry){
   if(!SY.token||!SY.owner){if(manual)toast('Configurează sincronizarea');return}
-  if(syncing){again=true;return}syncing=true;
+  if(syncing&&Date.now()-syncAt<90000){again=true;if(manual)toast('Sincronizarea e deja în curs…');return}syncing=true;syncAt=Date.now();if(manual)toast('Se sincronizează…');
   const url=`https://api.github.com/repos/${encodeURIComponent(SY.owner)}/${encodeURIComponent(SY.repo)}/contents/${SY.path.split('/').map(encodeURIComponent).join('/')}`;
   const H={Authorization:`Bearer ${SY.token}`,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   try{
-    const r=await fetch(url+'?t='+Date.now(),{headers:H,cache:'no-store'});let remote=null,sha;
+    const r=await tf(url+'?t='+Date.now(),{headers:H,cache:'no-store'});let remote=null,sha;
     if(r.status===200){const j=await r.json();sha=j.sha;remote=JSON.parse(b64d(j.content))}
     else if(r.status===401)throw new Error('cheie de acces invalidă');
-    else if(r.status===404){const rr=await fetch(`https://api.github.com/repos/${encodeURIComponent(SY.owner)}/${encodeURIComponent(SY.repo)}`,{headers:H});if(rr.status===404)throw new Error('depozitul nu există sau cheia nu are acces')}
-    else throw new Error('GitHub '+r.status);
+    else if(r.status===404){const rr=await tf(`https://api.github.com/repos/${encodeURIComponent(SY.owner)}/${encodeURIComponent(SY.repo)}`,{headers:H});if(rr.status===404)throw new Error('depozitul nu există sau cheia nu are acces')}
+    else{let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error('GitHub '+r.status+(m?' · '+m:''))}
     const merged=remote?merge(S,remote):S;
     const changedLocal=canon(merged)!==canon(S);
     if(changedLocal){S=merged;migrate();persist();applyTheme();refresh()}
     if(!remote||canon(merged)!==canon(remote)){
       const body={message:`Catedra · ${new Date().toISOString().slice(0,16).replace('T',' ')}`,content:b64e(JSON.stringify(merged))};if(sha)body.sha=sha;
-      const p=await fetch(url,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const p=await tf(url,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});
       if((p.status===409||p.status===422)&&!retry){syncing=false;return syncNow(manual,true)}
-      if(!p.ok)throw new Error('GitHub '+p.status);
+      if(!p.ok){let m='';try{m=(await p.json()).message||''}catch(e){}throw new Error('GitHub '+p.status+(m?' · '+m:''))}
     }
-    await uploadPending();
-    SY.last=Date.now();persistSync();if(manual)toast('Sincronizat');if(ui.tab==='set'&&!sheetFn)render(false);
-  }catch(err){if(manual)toast('Sincronizare eșuată: '+(err.message||err))}
+    try{await uploadPending()}catch(e){throw new Error('trimiterea fișierelor: '+(e.name==='AbortError'?'durează prea mult':e.message||e))}
+    SY.last=Date.now();SY.err='';persistSync();if(manual)toast('Sincronizat');if(ui.tab==='set'&&!sheetFn)render(false);
+  }catch(err){const m=err&&err.name==='AbortError'?'GitHub nu răspunde':(err.message||String(err));SY.err=m+' · '+new Date().toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});persistSync();if(manual)toast('Sincronizare eșuată: '+m);if(ui.tab==='set'&&!sheetFn)render(false)}
   finally{syncing=false;if(again){again=false;scheduleSync()}}
 }
 
