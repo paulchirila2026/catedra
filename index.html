@@ -762,8 +762,8 @@ const avOk=i=>AVATARS[i]&&!(AVATARS[i].k==='img'&&!AVATARS[i].src);
 const meBadge=()=>S.settings.avatar!=null&&avOk(S.settings.avatar)?`<span class="avb">${avatarSvg(S.settings.avatar,44)}</span>`:(S.settings.name?esc(initials(S.settings.name)):ic('user',20));
 
 /* ---------- versiune / actualizare ---------- */
-const APP_VER='5.17';
-const NEWS=['Datele de exemplu nu se mai pot încărca peste datele sincronizate','Diriginție: Portofoliul dirigintelui (procese-verbale, dosar, fișiere PDF/Word/Excel, sincronizate)','Orar: fără clopoțel (orele și pauzele sunt în Setări) · media din Note nu se mai taie','Fișa elevului: conținutul nu se mai mișcă pe lateral','Prima pagină: ultimul import stă jos, lipit de margine','Diriginție: comutator Absențe / Note, cu toate disciplinele în stânga','Icon nou'];
+const APP_VER='5.18';
+const NEWS=['Portofoliu: fișierele se pot trage direct pe pagină, în dosarul deschis','Datele de exemplu nu se mai pot încărca peste datele sincronizate','Diriginție: Portofoliul dirigintelui (procese-verbale, dosar, fișiere PDF/Word/Excel, sincronizate)','Orar: fără clopoțel (orele și pauzele sunt în Setări) · media din Note nu se mai taie','Fișa elevului: conținutul nu se mai mișcă pe lateral','Prima pagină: ultimul import stă jos, lipit de margine','Diriginție: comutator Absențe / Note, cu toate disciplinele în stânga','Icon nou'];
 function checkUpdate(){fetch('./?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}).catch(()=>{})}
 function showUpd(v){const b=$('#upd');b.innerHTML=`<div class="grow"><b>Versiune nouă · ${esc(v)}</b><div class="sub" style="margin:0">Atinge pentru actualizare</div></div><button class="btn sm pri" data-a="doUpd">Actualizează</button>`;b.classList.add('show')}
 
@@ -1344,6 +1344,8 @@ function shPf(){const x=PF;const f=(x.files||[])[0]||{ext:'?'};const [lb,col]=ex
   <div class="two"><div class="fld"><label for="pff">Dosar</label><select id="pff" class="in" name="folder" data-c="pfField" data-k="folder">${PFOLD.map(d=>`<option value="${d[0]}" ${x.folder===d[0]?'selected':''}>${d[1]}</option>`).join('')}</select></div><div class="fld"><label for="pfd">Data</label><input id="pfd" type="date" class="in" name="date" value="${x.date||''}" data-c="pfField" data-k="date"></div></div>
   <div class="fld"><label for="pfn">Notiță</label><input id="pfn" class="in" name="note" value="${esc(x.note||'')}" data-c="pfField" data-k="note" placeholder="de exemplu: ședința din octombrie"></div>
   <button class="btn pri" type="submit">Salvează</button><button type="button" class="btn danger" data-a="pfDel" data-id="${x.id}">Șterge fișierul</button></form>`}
+const pfDropK=()=>ui.tab==='dir'&&ui.dmode==='port'&&homeroom()?(ui.pf||(XL?'pv':null)):null;
+async function pfAdd(fs,k){if(!fs.length)return;toast('Se pregătesc fișierele…');let n=0;for(const f of fs){const r=await ingest(f,true);if(r){upsert('port',{id:uid()+n,folder:k,title:f.name.replace(/\.[^.]+$/,''),date:today(),note:'',files:[r]});n++}}render(false);if(n)toast(n===1?'Fișier adăugat':`${n} fișiere adăugate`)}
 async function pfAct(id,mode){
   const x=byId('port',id);const f=x?.files?.[0];if(!f)return;const img=/^(jpe?g|png|webp)$/.test(f.ext);
   if(mode==='open'&&(f.ext==='pdf'||img)){viewFile(f);return}
@@ -1695,7 +1697,7 @@ const CH={
     DOC={id:uid(),studentId:sid,classId:st.classId,kind:'med',received:today(),files,inCatalog:false,_new:true};openSheet(shDoc)},
   docField:el=>{if(!DOC)return;DOC[el.dataset.k]=el.value;if(el.dataset.k==='from'&&(!DOC.to||DOC.to<el.value))DOC.to=el.value;if(['from','to'].includes(el.dataset.k))rerenderSheet()},
   pfField:el=>{if(PF)PF[el.dataset.k]=el.value},
-  pfFiles:async el=>{const fs=[...el.files];const k=el.dataset.k;el.value='';if(!fs.length)return;toast('Se pregătesc fișierele…');let n=0;for(const f of fs){const r=await ingest(f,true);if(r){upsert('port',{id:uid()+n,folder:k,title:f.name.replace(/\.[^.]+$/,''),date:today(),note:'',files:[r]});n++}}render(false);if(n)toast(n===1?'Fișier adăugat':`${n} fișiere adăugate`)},
+  pfFiles:el=>{const fs=[...el.files];const k=el.dataset.k;el.value='';pfAdd(fs,k)},
   docFiles:async el=>{const fs=[...el.files];el.value='';if(!fs.length)return;toast('Se pregătesc fișierele…');for(const f of fs){const r=await ingest(f);if(r)DOC.files.push(r)}rerenderSheet();toast(fs.length===1?'Fișier atașat':'Fișiere atașate')},
   schoolType:el=>{setS(s=>s.schoolType=el.value);applySchoolType();save();rerenderSheet();toast('Structura anului actualizată')},
   dirThr:el=>{setS(s=>s.dirThr=Math.max(1,parseInt(el.value)||10));render(false)},
@@ -1823,10 +1825,10 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 try{const pv=localStorage.getItem('catedra.ver');if(pv&&pv!==APP_VER)setTimeout(()=>{const b=$('#upd');b.innerHTML=`<div class="grow"><b>Actualizat la versiunea ${APP_VER}</b><div class="sub" style="margin:2px 0 0">${NEWS.map(esc).join(' · ')}</div></div><button class="round" data-a="updClose" aria-label="Închide" style="width:34px;height:34px">${ic('x',16)}</button>`;b.classList.add('show');setTimeout(()=>b.classList.remove('show'),9000)},700);localStorage.setItem('catedra.ver',APP_VER)}catch(_){}
 setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},15*60e3);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
-let dragN=0;document.addEventListener('dragenter',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){dragN++;$('#drop').classList.add('show')}});
+let dragN=0;document.addEventListener('dragenter',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){dragN++;const k=pfDropK();$('#drop').textContent=k?`Lasă fișierele aici · se adaugă în ${PFOLD.find(x=>x[0]===k)[1]}`:'Lasă fișierul aici pentru import';$('#drop').classList.add('show')}});
 document.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('#drop').classList.remove('show')}});
 document.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
-document.addEventListener('drop',e=>{const all=[...(e.dataTransfer?.files||[])].filter(x=>/\.(xlsx|xls|csv|txt)$/i.test(x.name));const f=all[0]||e.dataTransfer?.files?.[0];if(!f)return;IMPQ=all.slice(1);e.preventDefault();dragN=0;$('#drop').classList.remove('show');if(/\.(xlsx|xls|csv|txt)$/i.test(f.name)){IMP={step:1};openSheet(shImport);readImportFile(f)}else if(/\.json$/i.test(f.name))toast('Pentru copii de siguranță folosește Setări → Importă copie');});
+document.addEventListener('drop',e=>{const pk=pfDropK();if(pk&&e.dataTransfer?.files?.length){e.preventDefault();dragN=0;$('#drop').classList.remove('show');pfAdd([...e.dataTransfer.files],pk);return}const all=[...(e.dataTransfer?.files||[])].filter(x=>/\.(xlsx|xls|csv|txt)$/i.test(x.name));const f=all[0]||e.dataTransfer?.files?.[0];if(!f)return;IMPQ=all.slice(1);e.preventDefault();dragN=0;$('#drop').classList.remove('show');if(/\.(xlsx|xls|csv|txt)$/i.test(f.name)){IMP={step:1};openSheet(shImport);readImportFile(f)}else if(/\.json$/i.test(f.name))toast('Pentru copii de siguranță folosește Setări → Importă copie');});
 
 /* avatar privat: poza nu e în codul public, ci în depozitul privat de date; se descarcă cu tokenul și se ține pe dispozitiv */
 async function loadPrivAv(){
