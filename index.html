@@ -444,7 +444,7 @@ html:not(.xl) .xlonly,.xlo{display:none}
 :root{--ysc:rgba(255,255,255,.09);--yfr:rgba(255,150,40,.045)}
 .yr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px}
 .ym .yt{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);margin:0 0 3px;display:flex;justify-content:space-between}
-.ym .yh,.ym .yg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.ywk{font-size:9.5px;font-weight:700;color:var(--tx4);display:flex;align-items:center;justify-content:flex-start;letter-spacing:.02em}.yd.past:not(.today){opacity:.55}
+.ym .yh,.ym .yg{display:grid;grid-template-columns:22px repeat(7,minmax(0,1fr))}.ywk{font-size:9.5px;font-weight:700;color:var(--tx4);display:flex;align-items:center;justify-content:flex-start;letter-spacing:.02em}.yd.past:not(.today){opacity:.55}.ywk{font-size:9.5px;font-weight:700;color:var(--tx4);display:flex;align-items:center;justify-content:flex-start;letter-spacing:.02em}.yd.past:not(.today){opacity:.55}
 .ym .yh{font-size:9.5px;color:var(--tx4);text-align:center;font-weight:700;padding-bottom:1px}
 .yd{position:relative;height:clamp(24px,calc((var(--H) - 330px) / 18),38px);border:0;background:none;color:var(--tx);font-size:12.5px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;margin:1.5px}
 .yd.o{visibility:hidden}.yd.we{color:var(--tx4)}
@@ -539,6 +539,7 @@ html:not(.xl) .catl .pm{width:34px;height:34px;border-radius:10px;font-size:19px
 .ncd>summary{cursor:pointer;font-size:13.5px;color:var(--tx2);padding:4px 2px;list-style-position:inside}.ncd>div{margin-top:6px}.ncd .sec{display:none!important}
 html.xl .ttw .tc .xf.n,html.xl .ttw .tc .xf.t{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
 .xl .ylg{padding-right:84px}
+@media (max-height:1000px){.xl .yd .pd{bottom:1px;gap:2px}.xl .yd .pd i{width:3px;height:3px;opacity:.8}.xl .yd .ed{width:4px;height:4px;top:2px;right:3px;opacity:.85}}
 </style>
 </head>
 <body>
@@ -786,8 +787,8 @@ const avOk=i=>AVATARS[i]&&!(AVATARS[i].k==='img'&&!AVATARS[i].src);
 const meBadge=()=>S.settings.avatar!=null&&avOk(S.settings.avatar)?`<span class="avb">${avatarSvg(S.settings.avatar,44)}</span>`:(S.settings.name?esc(initials(S.settings.name)):ic('user',20));
 
 /* ---------- versiune / actualizare ---------- */
-const APP_VER='5.36';
-const NEWS=['Calendarul anului arată din nou ca înainte · Orar pe PC: numele lungi stau pe un singur rând, fără înghesuială'];
+const APP_VER='5.37';
+const NEWS=['Calendar: revin săptămânile S1–S37 și zilele trecute estompate · pe laptop, punctele de practică și evenimente sunt mai discrete · Ce urmează: doar următoarele 3 săptămâni'];
 function checkUpdate(){fetch('./?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}).catch(()=>{})}
 function showUpd(v){const b=$('#upd');b.innerHTML=`<div class="grow"><b>Versiune nouă · ${esc(v)}</b><div class="sub" style="margin:0">Atinge pentru actualizare</div></div><button class="btn sm pri" data-a="doUpd">Actualizează</button>`;b.classList.add('show')}
 
@@ -901,7 +902,7 @@ function vAzi(){
   if(L.length)sched=`<div><div class="sec">Azi · ${plural(L.length,'oră','ore')}</div><div class="list sched">`+L.map(l=>{const st=now>=l.b.e?'done':now>=l.b.s?'now':'';const c=l.cls;
     return `<button class="li ${st}" data-a="slot" data-d="${l.day}" data-h="${l.hour}"><div class="t tnum">${fmtT(l.b.s)}</div><div class="cb" style="background:${c?c.color:'var(--tx4)'}"></div>
      <div class="grow nm" style="font-weight:600">${esc(subjOf(l))} <span class="muted" style="font-weight:400">${c&&!l.subject?esc(c.subject.replace(/^M\d+\s*·\s*/,'')):''}</span></div>${c?`<span class="pill">${esc(c.name)}</span>`:''}${st==='done'?`<span class="dim">${ic('check',16,2.6)}</span>`:''}</button>`}).join('')+`</div></div>`;
-  const lim=addDays(d,120);const up=[...live('events').filter(e=>(e.end||e.start)>=d&&e.start<=lim).map(e=>({k:e.start+(e.time||''),h:evRow(e,d)})),
+  const lim=addDays(d,21);const up=[...live('events').filter(e=>(e.end||e.start)>=d&&e.start<=lim).map(e=>({k:e.start+(e.time||''),h:evRow(e,d)})),
     ...periods().filter(p=>p.kind!=='module'?(p.end||p.start)>=d:p.start>d).filter(p=>p.start<=lim).map(p=>({k:p.start+(p.kind==='module'?' 1':' 0'),h:perRow(p,d)}))].sort((a,b)=>a.k<b.k?-1:1).slice(0,5);
   const evs=`<div><div class="row between"><div class="sec">Ce urmează</div><button class="btn sm" data-a="eventEdit" data-date="${d}" style="height:32px;color:var(--ac)">${ic('plus',16)} Activitate</button></div>
    ${up.length?`<div class="list">${up.map(x=>x.h).join('')}</div>`:`<p class="muted" style="font-size:14px;margin:8px 0">Nimic programat în perioada următoare.</p>`}</div>`;
@@ -939,7 +940,7 @@ function vCal(){
   const rows=diffDays(start,addDays(`${y}-${pad(m)}-${new Date(y,m,0).getDate()}`,0))>=35?6:5;
   for(let i=0;i<rows*7;i++){
     const x=addDays(start,i);const inM=x.slice(0,7)===ui.cal;const info=dayInfo(x);const de=evs.filter(e=>inR(x,e));
-    const cls=['cd',inM?'':'out',info.kind==='vacation'?'vac':'',info.kind==='free'?'free':'',info.kind==='weekend'?'we':'',x===ui.sel?'sel':'',x===d0?'today':''].join(' ');
+    const cls=['cd',inM?'':'out',info.kind==='vacation'?'vac':'',info.kind==='free'?'free':'',info.kind==='weekend'?'we':'',x===ui.sel?'sel':'',x===d0?'today':'',x<d0?'past':''].join(' ');
     cells+=`<button class="${cls}" data-a="selDay" data-d="${x}" aria-label="${fmtD(x,true)}"><span class="dn tnum">${parse(x).getDate()}</span><span class="dots">${de.slice(0,3).map(e=>`<i style="background:${e.type&&e.type!=='eveniment'?tclr(e.type):'var(--ac)'}"></i>`).join('')}${info.kind==='vacation'&&inM&&!de.length?'<i class="vb"></i>':''}</span></button>`;
   }
   const ms=modules().filter(p=>p.start.slice(0,7)<=ui.cal&&p.end.slice(0,7)>=ui.cal).map(p=>p.name).join(' · ');
@@ -974,13 +975,13 @@ function yearCal(){
   const mi=x=>{const i=ms.findIndex(p=>inR(x,p));return i<0?'':'m'+(i%5+1)};
   const out=months.map(([y,m])=>{
     const first=`${y}-${pad(m)}-01`,st=monday(first);const nd=new Date(y,m,0).getDate();const rows=Math.ceil((dow(first)-1+nd)/7);let cells='';
-    for(let i=0;i<rows*7;i++){const x=addDays(st,i);const inM=x.slice(0,7)===`${y}-${pad(m)}`;
+    for(let i=0;i<rows*7;i++){const x=addDays(st,i);const inM=x.slice(0,7)===`${y}-${pad(m)}`;if(i%7===0){const wi=W.indexOf(x);cells+=`<span class="ywk">${wi>=0?'S'+(wi+1):''}</span>`}
       if(!inM){cells+='<button class="yd o" tabindex="-1" aria-hidden="true"></button>';continue}
       const info=dayInfo(x);const pr=dow(x)<=5&&info.kind==='school'?practiceOf(monday(x),W):[];const de=evs.some(e=>inR(x,e)&&e.type!=='liber'&&!(pr.length&&(e.type==='practica'||/practic/i.test(e.title||''))));
       const cls=['yd',info.kind==='school'?'sc':'fr',pr.length?'pr':'',x===ui.sel?'sel':'',x===d0?'today':''].join(' ');
       cells+=`<button class="${cls}" data-a="selDay" data-d="${x}" aria-label="${fmtD(x,true)}"><span class="dn">${parse(x).getDate()}</span>${de?'<i class="ed"></i>':''}${pr.length?`<span class="pd">${pr.map(c=>`<i style="background:${c.color}"></i>`).join('')}</span>`:''}</button>`}
     const mod=ms.find(p=>p.start.slice(0,7)===`${y}-${pad(m)}`);
-    return `<div class="ym"><div class="yt"><span>${LUNI[m-1]} ${m===1||m===a.slice(5,7)*1&&y===+a.slice(0,4)?y:''}</span></div><div class="yh">${[1,2,3,4,5,6,7].map(i=>`<div>${ZS[i]}</div>`).join('')}</div><div class="yg">${cells}</div></div>`}).join('');
+    return `<div class="ym"><div class="yt"><span>${LUNI[m-1]} ${m===1||m===a.slice(5,7)*1&&y===+a.slice(0,4)?y:''}</span></div><div class="yh"><div></div>${[1,2,3,4,5,6,7].map(i=>`<div>${ZS[i]}</div>`).join('')}</div><div class="yg">${cells}</div></div>`}).join('');
   const pc=Object.keys(PRACT).map(nm=>{const c=live('classes').find(c=>c.name===nm);return c?`<span><i style="background:${c.color};width:7px;height:7px;border-radius:50%"></i>practică ${esc(nm)}</span>`:''}).join('');
   return `<div class="yr">${out}</div><div class="ylg"><span><i style="background:var(--yfr);border-radius:4px"></i>zi liberă, vacanță, weekend</span><span><i style="background:var(--ysc);border-radius:4px"></i>zi de școală</span><span><i style="background:var(--ac);border-radius:4px"></i>azi</span>${pc}<span><i style="background:var(--ac);width:6px;height:6px;border-radius:50%"></i>eveniment</span></div>`;
 }
