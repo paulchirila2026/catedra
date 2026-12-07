@@ -444,7 +444,7 @@ html:not(.xl) .xlonly,.xlo{display:none}
 :root{--ysc:rgba(255,255,255,.09);--yfr:rgba(255,150,40,.045)}
 .yr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px}
 .ym .yt{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);margin:0 0 3px;display:flex;justify-content:space-between}
-.ym .yh,.ym .yg{display:grid;grid-template-columns:22px repeat(7,minmax(0,1fr))}.ywk{font-size:9.5px;font-weight:700;color:var(--tx4);display:flex;align-items:center;justify-content:flex-start;letter-spacing:.02em}.yd.past:not(.today){opacity:.55}
+.ym .yh,.ym .yg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.ywk{font-size:9.5px;font-weight:700;color:var(--tx4);display:flex;align-items:center;justify-content:flex-start;letter-spacing:.02em}.yd.past:not(.today){opacity:.55}
 .ym .yh{font-size:9.5px;color:var(--tx4);text-align:center;font-weight:700;padding-bottom:1px}
 .yd{position:relative;height:clamp(24px,calc((var(--H) - 330px) / 18),38px);border:0;background:none;color:var(--tx);font-size:12.5px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;margin:1.5px}
 .yd.o{visibility:hidden}.yd.we{color:var(--tx4)}
@@ -537,6 +537,8 @@ html:not(.xl) .catl .pm{width:34px;height:34px;border-radius:10px;font-size:19px
 .sheet:has(.wsh.s){width:min(1560px,94vw)}
 .tdc{padding:2px 14px}.tdc.on{border-color:color-mix(in srgb,var(--warn) 45%,transparent)}.tdr{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;color:var(--tx);text-align:left;cursor:pointer}.tdr:first-child{border-top:0}.tdr>i{width:8px;height:8px;border-radius:50%;flex:none}.tdr b{display:block;font-size:14.5px;font-weight:600}.tdr small{display:block;font-size:12.5px;color:var(--tx3);margin-top:1px}.tdr svg{color:var(--tx4);flex:none}
 .ncd>summary{cursor:pointer;font-size:13.5px;color:var(--tx2);padding:4px 2px;list-style-position:inside}.ncd>div{margin-top:6px}.ncd .sec{display:none!important}
+html.xl .ttw .tc .xf.n,html.xl .ttw .tc .xf.t{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
+.xl .ylg{padding-right:84px}
 </style>
 </head>
 <body>
@@ -784,8 +786,8 @@ const avOk=i=>AVATARS[i]&&!(AVATARS[i].k==='img'&&!AVATARS[i].src);
 const meBadge=()=>S.settings.avatar!=null&&avOk(S.settings.avatar)?`<span class="avb">${avatarSvg(S.settings.avatar,44)}</span>`:(S.settings.name?esc(initials(S.settings.name)):ic('user',20));
 
 /* ---------- versiune / actualizare ---------- */
-const APP_VER='5.35';
-const NEWS=['Azi pe categorii de timp: Acum, De făcut, Azi, Săptămâna aceasta, Ce urmează, Ce a fost · „Note în catalog” s-a mutat în pagina Catalog · Mesajul de actualizare arată doar noutățile versiunii noi'];
+const APP_VER='5.36';
+const NEWS=['Calendarul anului arată din nou ca înainte · Orar pe PC: numele lungi stau pe un singur rând, fără înghesuială'];
 function checkUpdate(){fetch('./?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}).catch(()=>{})}
 function showUpd(v){const b=$('#upd');b.innerHTML=`<div class="grow"><b>Versiune nouă · ${esc(v)}</b><div class="sub" style="margin:0">Atinge pentru actualizare</div></div><button class="btn sm pri" data-a="doUpd">Actualizează</button>`;b.classList.add('show')}
 
@@ -972,13 +974,13 @@ function yearCal(){
   const mi=x=>{const i=ms.findIndex(p=>inR(x,p));return i<0?'':'m'+(i%5+1)};
   const out=months.map(([y,m])=>{
     const first=`${y}-${pad(m)}-01`,st=monday(first);const nd=new Date(y,m,0).getDate();const rows=Math.ceil((dow(first)-1+nd)/7);let cells='';
-    for(let i=0;i<rows*7;i++){const x=addDays(st,i);const inM=x.slice(0,7)===`${y}-${pad(m)}`;if(i%7===0){const wi=W.indexOf(x);cells+=`<span class="ywk">${wi>=0?'S'+(wi+1):''}</span>`}
+    for(let i=0;i<rows*7;i++){const x=addDays(st,i);const inM=x.slice(0,7)===`${y}-${pad(m)}`;
       if(!inM){cells+='<button class="yd o" tabindex="-1" aria-hidden="true"></button>';continue}
       const info=dayInfo(x);const pr=dow(x)<=5&&info.kind==='school'?practiceOf(monday(x),W):[];const de=evs.some(e=>inR(x,e)&&e.type!=='liber'&&!(pr.length&&(e.type==='practica'||/practic/i.test(e.title||''))));
-      const cls=['yd',info.kind==='school'?'sc':'fr',pr.length?'pr':'',x===ui.sel?'sel':'',x===d0?'today':'',x<d0?'past':''].join(' ');
+      const cls=['yd',info.kind==='school'?'sc':'fr',pr.length?'pr':'',x===ui.sel?'sel':'',x===d0?'today':''].join(' ');
       cells+=`<button class="${cls}" data-a="selDay" data-d="${x}" aria-label="${fmtD(x,true)}"><span class="dn">${parse(x).getDate()}</span>${de?'<i class="ed"></i>':''}${pr.length?`<span class="pd">${pr.map(c=>`<i style="background:${c.color}"></i>`).join('')}</span>`:''}</button>`}
     const mod=ms.find(p=>p.start.slice(0,7)===`${y}-${pad(m)}`);
-    return `<div class="ym"><div class="yt"><span>${LUNI[m-1]} ${m===1||m===a.slice(5,7)*1&&y===+a.slice(0,4)?y:''}</span></div><div class="yh"><div></div>${[1,2,3,4,5,6,7].map(i=>`<div>${ZS[i]}</div>`).join('')}</div><div class="yg">${cells}</div></div>`}).join('');
+    return `<div class="ym"><div class="yt"><span>${LUNI[m-1]} ${m===1||m===a.slice(5,7)*1&&y===+a.slice(0,4)?y:''}</span></div><div class="yh">${[1,2,3,4,5,6,7].map(i=>`<div>${ZS[i]}</div>`).join('')}</div><div class="yg">${cells}</div></div>`}).join('');
   const pc=Object.keys(PRACT).map(nm=>{const c=live('classes').find(c=>c.name===nm);return c?`<span><i style="background:${c.color};width:7px;height:7px;border-radius:50%"></i>practică ${esc(nm)}</span>`:''}).join('');
   return `<div class="yr">${out}</div><div class="ylg"><span><i style="background:var(--yfr);border-radius:4px"></i>zi liberă, vacanță, weekend</span><span><i style="background:var(--ysc);border-radius:4px"></i>zi de școală</span><span><i style="background:var(--ac);border-radius:4px"></i>azi</span>${pc}<span><i style="background:var(--ac);width:6px;height:6px;border-radius:50%"></i>eveniment</span></div>`;
 }
