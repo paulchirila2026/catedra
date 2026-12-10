@@ -299,13 +299,13 @@ input[type=date].in,input[type=time].in{-webkit-appearance:none;appearance:none;
 .hub{display:none}
 .ttw{display:grid;grid-template-columns:30px repeat(5,minmax(0,1fr));gap:4px}
 .tdh{text-align:center;font-size:12px;font-weight:700;color:var(--tx3);padding-bottom:2px}.tdh.on{color:var(--ac)}
-.tgap{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;height:22px;margin:2px 0;border:0;background:none;color:var(--tx4);font-size:11px;font-weight:600;letter-spacing:.02em;position:relative}.tgap::before,.tgap::after{content:'';flex:1;border-top:1px dashed var(--line2)}.tgap span{padding:0 4px}.tgap svg{opacity:.7}
+.tgap{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;height:14px;margin:0;border:0;background:none;color:var(--tx4);font-size:11px;font-weight:600;letter-spacing:.02em;position:relative}.tgap::before,.tgap::after{content:'';flex:1;border-top:1px dashed var(--line2)}.tgap span{padding:0 4px}.tgap svg{opacity:.7}
 .trh{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.trh b{font-size:12px;color:var(--tx3)}.trh small{font-size:9px;color:var(--tx4)}
-.tc{height:clamp(30px,calc((var(--H) - var(--st) - var(--sb) - 236px) / var(--rows) - 4px),84px);border-radius:11px;border:0;padding:0 6px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.15;min-width:0;overflow:hidden;text-align:left;color:var(--tx)}
+.tc{height:clamp(30px,calc((var(--H) - var(--st) - var(--sb) - 236px - var(--gp,0px)) / var(--rows) - 4px),84px);border-radius:11px;border:0;padding:0 6px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.15;min-width:0;overflow:hidden;text-align:left;color:var(--tx)}
 .tc b{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tc small{font-size:10px;color:var(--tx3);white-space:nowrap}
 .tc.e{background:transparent;border:1px dashed var(--line)}.tc.e.td{background:rgba(255,255,255,.025)}
 .tc.now{box-shadow:0 0 0 2px var(--ac)}
-@media (min-width:900px){.tc{height:clamp(40px,calc((var(--H) - 260px) / var(--rows) - 4px),64px);padding:0 10px}.tc b{font-size:15px}}
+@media (min-width:900px){.tc{height:clamp(40px,calc((var(--H) - 260px - var(--gp,0px)) / var(--rows) - 4px),64px);padding:0 10px}.tc b{font-size:15px}}
 @media (max-width:360px){.dial{transform:scale(.88)}.mrow .chip{padding:0 7px}}
 .hb{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}
 .hbl{width:118px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx2)}
@@ -391,7 +391,7 @@ html:not(.xl) .xlonly,.xlo{display:none}
 .xl .calh{font-size:11px}
 /* orar */
 .xl .ttw{max-width:none;margin-top:8px!important}
-.xl .tc{height:clamp(34px,calc((var(--H) - 226px) / var(--rows) - 4px),92px);padding:0 12px;border-radius:9px;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;border:0}
+.xl .tc{height:clamp(34px,calc((var(--H) - 226px - var(--gp,0px)) / var(--rows) - 4px),92px);padding:0 12px;border-radius:9px;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;border:0}
 .xl .tc.e{border:1px dashed var(--line)}
 .xl .tc .xf.n::before{content:'';display:none;width:7px;height:7px;border-radius:50%;background:var(--cc);margin-right:8px;vertical-align:1px}
 .xl .tc b,.xl .tc small{display:none}
@@ -533,7 +533,7 @@ html:not(.xl) .seg.dmode,html:not(.xl) .seg.segc,html:not(.xl) .seg.orsw{positio
 html:not(.xl) .catl .pm{width:34px;height:34px;border-radius:10px;font-size:19px}html:not(.xl) .catl .sfg{gap:7px}html:not(.xl) .catl .sfg .rv{width:auto;min-width:40px;font-size:16px}
 .sheet:has(.stab){height:min(94dvh,calc(var(--H) * .94))}.chc[role=button]{cursor:pointer}.chx{float:right;color:var(--tx4);margin-top:2px}
 #viewer .vpdf{width:100%;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0}#viewer .vpdf canvas{background:#fff;border-radius:6px;flex:none}#viewer .vload{color:#fff;opacity:.7;font-size:15px}
-@media (max-width:899px){.ttw.cls .tc{height:clamp(30px,calc((var(--H) - var(--st) - var(--sb) - 282px) / var(--rows) - 4px),84px)}}
+@media (max-width:899px){.ttw.cls .tc{height:clamp(30px,calc((var(--H) - var(--st) - var(--sb) - 282px - var(--gp,0px)) / var(--rows) - 4px),84px)}}
 .dirl .g.gs,.xl .dirl .g.gs{height:18px;min-width:20px;font-size:12px;padding:0 5px;border-radius:6px}.dirl .gchips{gap:4px}.dirl .sfg .sub{line-height:18px}
 .sheet:has(.wsh.s){width:min(1560px,94vw)}
 .tdc{padding:2px 14px}.tdc.on{border-color:color-mix(in srgb,var(--warn) 45%,transparent)}.tdr{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;color:var(--tx);text-align:left;cursor:pointer}.tdr:first-child{border-top:0}.tdr>i{width:8px;height:8px;border-radius:50%;flex:none}.tdr b{display:block;font-size:14.5px;font-weight:600}.tdr small{display:block;font-size:12.5px;color:var(--tx3);margin-top:1px}.tdr svg{color:var(--tx4);flex:none}
@@ -788,13 +788,8 @@ const avOk=i=>AVATARS[i]&&!(AVATARS[i].k==='img'&&!AVATARS[i].src);
 const meBadge=()=>S.settings.avatar!=null&&avOk(S.settings.avatar)?`<span class="avb">${avatarSvg(S.settings.avatar,44)}</span>`:(S.settings.name?esc(initials(S.settings.name)):ic('user',20));
 
 /* ---------- versiune / actualizare ---------- */
-const APP_VER='5.39';
-const NEWS=['Orar: buton + pentru oră nouă, cu alegerea zilei și a orei (inclusiv orele ascunse, ex. 12:00) · pauzele dintre ore apar ca linie „Orele 5–7 · libere”, care se poate atinge pentru a adăuga · o oră existentă se poate muta în altă zi sau la altă oră']
-function checkUpdate(){fetch('./?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}).catch(()=>{})}
-function showUpd(v){const b=$('#upd');b.innerHTML=`<div class="grow"><b>Versiune nouă · ${esc(v)}</b><div class="sub" style="margin:0">Atinge pentru actualizare</div></div><button class="btn sm pri" data-a="doUpd">Actualizează</button>`;b.classList.add('show')}
-
-/* ---------- prescurtări, tip școală ---------- */
-const SHORTS=[[/securitatea sistemelor/i,'SSRC'],[/circuite electronice/i,'CED'],[/terminal/i,'SOATI'],[/bazele electronicii/i,'BED'],[/instala/i,'IE'],[/tehnologia informa/i,'TIC']];
+const APP_VER='5.40';
+const NEWS=['Orar: pe telefon încape din nou tot pe ecran · butonul + pentru oră nouă e sus, lângă poză · pauzele dintre ore sunt marcate printr-o linie subțire, care se poate atinge pentru a adăuga o oră']
 function guessShort(sub){for(const[r,k]of SHORTS)if(r.test(sub||''))return k;const w=String(sub||'').replace(/^M\d+\s*[·:]\s*/,'').split(/\s+/).filter(x=>x.length>3);return w.map(x=>x[0]).join('').toUpperCase().slice(0,5)}
 const cShort=c=>c?(c.short||guessShort(c.subject)):'';
 const cLab=c=>c?esc(c.name)+(cShort(c)?' · '+esc(cShort(c)):''):'';
@@ -1019,8 +1014,8 @@ function vOrar(){
   const curH=B.find(b=>nm>=b.s&&nm<b.e)?.n;
   let g=`<div></div>${[1,2,3,4,5].map(i=>`<div class="tdh ${i===td?'on':''}">${ZILE[i].slice(0,2)}</div>`).join('')}`;
   const used=h=>mode==='me'?sl.some(x=>x.hour===h&&x.day>=1&&x.day<=5):[1,2,3,4,5].some(d=>(hc.tt.days[d]||[])[h-1]);const hidN=ui.ttAll?0:[...Array(maxH)].filter((_,i)=>!used(i+1)).length;let rowsN=0;
-  let lastH=0;for(let h=1;h<=maxH;h++){const b=B[h-1];if(!used(h))continue;rowsN++;
-    if(lastH&&h-lastH>1){const a=lastH+1,z=h-1,fs=B[lastH-1],ts=B[h-1];const lab=`${a===z?'Ora '+a:'Orele '+a+'–'+z} · libere${fs&&ts?' · '+fmtT(fs.e)+'–'+fmtT(ts.s):''}`;g+=mode==='me'?`<button class="tgap" data-a="slotNew" data-h="${a}" aria-label="Adaugă oră în pauză"><span>${lab}</span>${ic('plus',14,2.4)}</button>`:`<div class="tgap"><span>${lab}</span></div>`}
+  let lastH=0,gaps=0;for(let h=1;h<=maxH;h++){const b=B[h-1];if(!used(h))continue;rowsN++;
+    if(lastH&&h-lastH>1){gaps++;const a=lastH+1,z=h-1,fs=B[lastH-1],ts=B[h-1];const lab=`${a===z?'Ora '+a:'Orele '+a+'–'+z} · libere${fs&&ts?' · '+fmtT(fs.e)+'–'+fmtT(ts.s):''}`;g+=mode==='me'?`<button class="tgap" data-a="slotNew" data-h="${a}" aria-label="Adaugă oră în pauză"><span>${lab}</span>${ic('plus',14,2.4)}</button>`:`<div class="tgap"><span>${lab}</span></div>`}
     lastH=h;
     g+=`<div class="trh"><b>${h}</b><small>${b?fmtT(b.s):''}</small></div>`;
     for(let d=1;d<=5;d++){const on=school&&d===td&&h===curH;
@@ -1033,8 +1028,8 @@ function vOrar(){
   }
   const sw=hc&&hc.tt?`<div class="seg orsw" style="margin-top:12px"><button class="${mode==='me'?'on':''}" data-a="ttMode" data-v="me">Orarul meu</button><button class="${mode==='cls'?'on':''}" data-a="ttMode" data-v="cls">Clasa ${esc(hc.name)}</button></div>`:'';
   const cnt=mode==='me'?sl.length:Object.values(hc.tt.days).reduce((x,r)=>x+r.filter(Boolean).length,0);
-  return hdr(`Săpt. ${W.cur} / ${W.total} · ${cnt} ore`,'Orar','')+sw+(mode==='me'?`<button class="fab round-fab" data-a="slotNew" aria-label="Oră nouă" title="Oră nouă">${ic('plus',26,2.6)}</button>`:'')+
-   `<div class="ttw ttswipe ${mode==='cls'?'cls':''}" style="margin-top:12px;--rows:${rowsN}${mode==='me'?';margin-bottom:76px':''}">${g}</div>${mode==='cls'?`<details class="lgd" style="margin-top:12px"><summary class="muted" style="font-size:14px">Legendă · discipline și profesori</summary><div style="margin-top:6px">${(()=>{const pr={};Object.values(hc.tt.days).forEach(r=>r.forEach(x=>{if(!x)return;(pr[x[0]]=pr[x[0]]||{n:0,t:new Set()}).n++;if(x[1])pr[x[0]].t.add(x[1])}));return Object.entries(pr).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<div class="lg"><b>${esc(k)}</b><span>${esc(hc.tt.legend?.[k]||k)}<br><small style="text-align:left">${[...v.t].map(t=>t==='CP'?'Chirilă Paul (tu)':esc(hc.tt.teachers?.[t]||t)).join(', ')}</small></span><small>${v.n} ${v.n===1?'oră':'ore'}</small></div>`).join('')})()}</div></details>`:''}`;
+  return hdr(`Săpt. ${W.cur} / ${W.total} · ${cnt} ore`,'Orar',mode==='me'?`<button class="round" data-a="slotNew" aria-label="Oră nouă" title="Oră nouă">${ic('plus',22,2.4)}</button>`:'')+sw+
+   `<div class="ttw ttswipe ${mode==='cls'?'cls':''}" style="margin-top:12px;--rows:${rowsN};--gp:${gaps*18}px">${g}</div>${mode==='cls'?`<details class="lgd" style="margin-top:12px"><summary class="muted" style="font-size:14px">Legendă · discipline și profesori</summary><div style="margin-top:6px">${(()=>{const pr={};Object.values(hc.tt.days).forEach(r=>r.forEach(x=>{if(!x)return;(pr[x[0]]=pr[x[0]]||{n:0,t:new Set()}).n++;if(x[1])pr[x[0]].t.add(x[1])}));return Object.entries(pr).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<div class="lg"><b>${esc(k)}</b><span>${esc(hc.tt.legend?.[k]||k)}<br><small style="text-align:left">${[...v.t].map(t=>t==='CP'?'Chirilă Paul (tu)':esc(hc.tt.teachers?.[t]||t)).join(', ')}</small></span><small>${v.n} ${v.n===1?'oră':'ore'}</small></div>`).join('')})()}</div></details>`:''}`;
 }
 
 /* ---------- MAI MULT ---------- */
