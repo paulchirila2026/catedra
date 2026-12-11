@@ -789,8 +789,8 @@ const avOk=i=>AVATARS[i]&&!(AVATARS[i].k==='img'&&!AVATARS[i].src);
 const meBadge=()=>S.settings.avatar!=null&&avOk(S.settings.avatar)?`<span class="avb">${avatarSvg(S.settings.avatar,44)}</span>`:(S.settings.name?esc(initials(S.settings.name)):ic('user',20));
 
 /* ---------- versiune / actualizare ---------- */
-const APP_VER='5.41';
-const NEWS=['Azi: card nou „Absențe XII-E · ultimele 7 zile”, cu rezumat; atins, se deschide tabelul pe zile cu elevii care au absențe de motivat · absențele de motivat se calculează acum din lista zilnică a catalogului electronic, deci apar și cele din ultimele zile'];
+const APP_VER='5.42';
+const NEWS=['Azi: rândul „Ultimul import” ține cont și de importul absențelor, nu doar de situația clasei'];
 function checkUpdate(){fetch('./?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}).catch(()=>{})}
 function showUpd(v){const b=$('#upd');b.innerHTML=`<div class="grow"><b>Versiune nouă · ${esc(v)}</b><div class="sub" style="margin:0">Atinge pentru actualizare</div></div><button class="btn sm pri" data-a="doUpd">Actualizează</button>`;b.classList.add('show')}
 
@@ -927,8 +927,8 @@ function vAzi(){
   }
   return out+`<div class="az" style="margin-top:14px"><div class="stack c1" style="gap:12px">${now1}${todo}${motCard()}${sched}</div><div class="stack c2" style="gap:12px">${idle}${evs}</div><div class="stack c3" style="gap:12px">${(w2=>w2?`<div><div class="sec">Ce a fost</div>${w2}</div>`:'')(wk2Card())}</div></div>${impLine()}`;
 }
-function impLine(){const E=S.ecat;if(!E||!E.date)return '';const n=diffDays(E.date,today());const rel=n<=0?'azi':n===1?'acum o zi':`acum ${n} zile`;
-  return `<button class="impl" data-a="impOpen" style="${n>7?'color:var(--warn)':''}">Ultimul import din catalogul electronic: ${fmtD(E.date)} · ${rel}${n>7?' · actualizează':''}</button>`}
+function impLine(){const E=S.ecat;if(!E||!E.date)return '';const ld=[E.date,E.absDate].filter(Boolean).sort().pop();const n=diffDays(ld,today());const rel=n<=0?'azi':n===1?'acum o zi':`acum ${n} zile`;
+  return `<button class="impl" data-a="impOpen" style="${n>7?'color:var(--warn)':''}">Ultimul import din catalogul electronic: ${fmtD(ld)} · ${rel}${E.absDate&&E.date<E.absDate?` · situația clasei din ${fmtDs(E.date)}`:''}${n>7?' · actualizează':''}</button>`}
 function nextDayLine(d,short){
   for(let i=1;i<40;i++){const x=addDays(d,i);const L=lessonsOn(x);if(L.length){const l=L[0];const when=i===1?'Mâine':`${ZILE[dow(x)]}, ${fmtD(x)}`;
     return `${when}: prima oră la ${fmtT(l.b.s)} · ${esc(subjOf(l))}${l.cls?' '+esc(l.cls.name):''}`}}
