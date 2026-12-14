@@ -155,7 +155,7 @@ h1.title{margin:0;font-family:var(--serif);font-weight:400;font-size:40px;line-h
 .ttg .c.f{border:0;background:var(--card)}
 
 /* Nav */
-nav.tabs{position:absolute;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 8px max(6px, calc(var(--sb) - 16px));background:var(--nav);border-top:1px solid var(--line);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px)}
+nav.tabs{position:absolute;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(var(--ntab,6),minmax(0,1fr));padding:6px 8px max(6px, calc(var(--sb) - 16px));background:var(--nav);border-top:1px solid var(--line);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px)}
 nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;height:50px;color:var(--tx3);font-size:11px;font-weight:500}
 nav.tabs button.on{color:var(--ac);font-weight:600}
 nav .brand{display:none}
@@ -685,10 +685,15 @@ function bells(){
   const b=S.settings.bells;let[h,m]=b.start.split(':').map(Number);let t=h*60+m;const out=[];
   for(let i=1;i<=b.count;i++){out.push({n:i,s:t,e:t+ +b.len});t+= +b.len+(i=== +b.bigAfter? +b.bigLen: +b.brk)}return out;
 }
+const tMin=x=>{const[h,m]=String(x||'0:0').split(':').map(Number);return h*60+(m||0)};
+function pracNow(d){if(dow(d)>5)return[];return practiceOf(monday(d),schoolWeeks()).map(x=>x.name)}
 function lessonsOn(d){
-  if(dayInfo(d).kind!=='school')return[];const B=bells();
-  return live('slots').filter(s=>s.day===dow(d)).map(s=>({...s,cls:byId('classes',s.classId),b:B[s.hour-1]}))
-    .filter(s=>s.b&&(!s.cls||!s.cls.terminal||d<=TERMINAL_END)).sort((a,b)=>a.hour-b.hour);
+  if(dayInfo(d).kind!=='school')return[];const B=bells();const pn=pracNow(d);
+  const L=live('slots').filter(s=>s.day===dow(d)).map(s=>({...s,cls:byId('classes',s.classId),b:B[s.hour-1]}))
+    .filter(s=>s.b&&(!s.cls||!s.cls.terminal||d<=TERMINAL_END)&&!(s.cls&&pn.includes(s.cls.name)));
+  for(const[i,p]of(S.settings.pracProg||[]).entries()){if(!pn.includes(p.cls))continue;const cc=live('classes').filter(x=>x.name===p.cls);const c=cc.find(isPrac)||cc[0];
+    L.push({id:'pr'+i,prac:true,day:dow(d),hour:0,cls:c,subject:'Practică',b:{s:tMin(p.s),e:tMin(p.e)}})}
+  return L.sort((a,b)=>a.b.s-b.b.s);
 }
 function eventsOn(d){return live('events').filter(e=>inR(d,e)).sort((a,b)=>a.start<b.start?-1:1)}
 
@@ -723,9 +728,9 @@ let sheetFn=null;
 
 /* ---------- navigare ---------- */
 const TABS=[['azi','Azi','sun'],['cal','Calendar','cal'],['cat','Catalog','book'],['orar','Orar','grid'],['dir','Diriginție','users'],['port','Portofoliu','folder'],['set','Setări','more',1]];
-function renderNav(){
+function renderNav(){if(ui.tab==='dir'&&!homeroom())ui.tab='azi';$('#nav').style.setProperty('--ntab',homeroom()?6:5);
   $('#nav').innerHTML=`<div class="brand"><img src="icons/icon-192.png?v=2" alt="">Catedra</div>`+
-   TABS.map(([k,n,i,w])=>`<button class="${ui.tab===k?'on':''} ${w?'wide':''}" data-a="tab" data-t="${k}" aria-current="${ui.tab===k?'page':'false'}">${ic(i)}<span>${n}</span></button>`).join('');
+   TABS.filter(([k])=>k!=='dir'||homeroom()).map(([k,n,i,w])=>`<button class="${ui.tab===k?'on':''} ${w?'wide':''}" data-a="tab" data-t="${k}" aria-current="${ui.tab===k?'page':'false'}">${ic(i)}<span>${n}</span></button>`).join('');
 }
 function render(anim){
   renderNav();const v=$('#view');
@@ -789,8 +794,8 @@ const avOk=i=>AVATARS[i]&&!(AVATARS[i].k==='img'&&!AVATARS[i].src);
 const meBadge=()=>S.settings.avatar!=null&&avOk(S.settings.avatar)?`<span class="avb">${avatarSvg(S.settings.avatar,44)}</span>`:(S.settings.name?esc(initials(S.settings.name)):ic('user',20));
 
 /* ---------- versiune / actualizare ---------- */
-const APP_VER='5.42';
-const NEWS=['Azi: rândul „Ultimul import” ține cont și de importul absențelor, nu doar de situația clasei'];
+const APP_VER='5.43';
+const NEWS=['Practică: în săptămânile de practică, Azi arată programul de practică (ex. 07–13 XI-D, 13–19 X-D) în locul orelor din orar · programul se setează din Setări → Programul de practică · Diriginție: dacă nu ai nicio clasă ca diriginte, fila Diriginție dispare din meniu']
 function checkUpdate(){fetch('./?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}).catch(()=>{})}
 function showUpd(v){const b=$('#upd');b.innerHTML=`<div class="grow"><b>Versiune nouă · ${esc(v)}</b><div class="sub" style="margin:0">Atinge pentru actualizare</div></div><button class="btn sm pri" data-a="doUpd">Actualizează</button>`;b.classList.add('show')}
 
@@ -890,9 +895,9 @@ function vAzi(){
     if(l){const c=l.cls;const mins=Math.max(0,Math.ceil(cur?l.b.e-now:l.b.s-now));const last=cur&&L[L.length-1]===l;
       const big=mins>=100?`${Math.floor(mins/60)}h`:mins;
       now1=card(ring(cur?(now-l.b.s)/(l.b.e-l.b.s):0,big,mins>=100?'':'min'),
-        `<div class="nowl">${cur?'Acum':'Urmează'} · ora ${l.hour} · ${fmtT(l.b.s)}–${fmtT(l.b.e)}</div><div class="nowt">${esc(subjOf(l))}${c?` <span class="muted" style="font-weight:500">· ${esc(c.name)}</span>`:''}</div><div class="sub" style="margin-top:2px">${mins>=60?Math.floor(mins/60)+' h '+(mins%60?mins%60+' min':''):mins+' min'} ${cur?(last?'până la finalul orelor':'până la pauză'):'până începe'}${c?' · '+plural(studentsOf(c.id).length,'elev','elevi'):''}</div>`,
+        `<div class="nowl">${cur?'Acum':'Urmează'} · ${l.prac?'practică':'ora '+l.hour} · ${fmtT(l.b.s)}–${fmtT(l.b.e)}</div><div class="nowt">${esc(subjOf(l))}${c?` <span class="muted" style="font-weight:500">· ${esc(c.name)}</span>`:''}</div><div class="sub" style="margin-top:2px">${mins>=60?Math.floor(mins/60)+' h '+(mins%60?mins%60+' min':''):mins+' min'} ${cur?(l.prac?'până la final':last?'până la finalul orelor':'până la pauză'):'până începe'}${c?' · '+plural(studentsOf(c.id).length,'elev','elevi'):''}</div>`,
         c?`<button class="btn sm pri" data-a="goCat" data-c="${c.id}">Catalog</button>`:'');
-    }else now1=card(ring(1,ic('check',18,3),'','#5BD38A'),`<div class="nowt">Ai terminat ${L.length===1?'ora':'cele '+L.length+' ore'} de azi</div><div class="sub" style="margin-top:3px">${nextDayLine(d,true)}</div>`);
+    }else now1=card(ring(1,ic('check',18,3),'','#5BD38A'),`<div class="nowt">${L.some(x=>x.prac)?'Ai terminat practica de azi':'Ai terminat '+(L.length===1?'ora':'cele '+L.length+' ore')+' de azi'}</div><div class="sub" style="margin-top:3px">${nextDayLine(d,true)}</div>`);
   }else if(info.kind==='vacation'){const back=addDays(info.p.end,1);now1=card(ring(0,diffDays(d,back),'zile','#5BD38A'),`<div class="nowl" style="color:var(--ok)">Vacanță</div><div class="nowt">${esc(info.p.name)}</div><div class="sub">Revenim ${ZILE[dow(back)].toLowerCase()}, ${fmtD(back)}</div>`)}
   else if(info.kind==='free')now1=card(ring(0,ic('sun',18),'','#5BD38A'),`<div class="nowl" style="color:var(--ok)">Zi liberă</div><div class="nowt">${esc(info.p.name)}</div><div class="sub">${nextDayLine(d,true)}</div>`);
   else if(info.kind==='weekend')now1=card(ring(0,ic('sun',18),''),`<div class="nowt">Weekend</div><div class="sub" style="margin-top:3px">${nextDayLine(d,true)}</div>`);
@@ -901,8 +906,8 @@ function vAzi(){
   const stats=`<div class="card azs"><div class="azr"><b class="tnum">Săpt. ${W.cur}<span>/${W.total}</span></b><small>${nv?esc(nv.name.replace('Vacanța ','vacanța '))+' din '+fmtDs(nv.start):''}</small></div>
    ${(()=>{if(!m)return '';const tot=schoolDays(m.start,m.end),done=inR(d,m)?schoolDays(m.start,d):0;return `<div class="azr"><b class="tnum">${esc(m.name.replace('Modulul ','M'))}<span> ${done}/${tot}</span></b><div class="mbar grow"><i style="width:${tot?(done/tot*100).toFixed(0):0}%"></i></div><small>${inR(d,m)?'mai sunt '+(tot-done)+' zile':'din '+fmtDs(m.start)}</small></div>`})()}</div>`;
   let sched='';
-  if(L.length)sched=`<div><div class="sec">Azi · ${plural(L.length,'oră','ore')}</div><div class="list sched">`+L.map(l=>{const st=now>=l.b.e?'done':now>=l.b.s?'now':'';const c=l.cls;
-    return `<button class="li ${st}" data-a="slot" data-d="${l.day}" data-h="${l.hour}"><div class="t tnum">${fmtT(l.b.s)}</div><div class="cb" style="background:${c?c.color:'var(--tx4)'}"></div>
+  if(L.length)sched=`<div><div class="sec">Azi · ${L.some(x=>x.prac)?'practică'+(L.some(x=>!x.prac)?' și '+plural(L.filter(x=>!x.prac).length,'oră','ore'):''):plural(L.length,'oră','ore')}</div><div class="list sched">`+L.map(l=>{const st=now>=l.b.e?'done':now>=l.b.s?'now':'';const c=l.cls;
+    return `<button class="li ${st}" ${l.prac?`data-a="pracEdit"`:`data-a="slot" data-d="${l.day}" data-h="${l.hour}"`}><div class="t tnum">${fmtT(l.b.s)}${l.prac?`<br><small class="dim">${fmtT(l.b.e)}</small>`:''}</div><div class="cb" style="background:${c?c.color:'var(--tx4)'}"></div>
      <div class="grow nm" style="font-weight:600">${esc(subjOf(l))} <span class="muted" style="font-weight:400">${c&&!l.subject?esc(c.subject.replace(/^M\d+\s*·\s*/,'')):''}</span></div>${c?`<span class="pill">${esc(c.name)}</span>`:''}${st==='done'?`<span class="dim">${ic('check',16,2.6)}</span>`:''}</button>`}).join('')+`</div></div>`;
   const lim=addDays(d,21);const up=[...live('events').filter(e=>(e.end||e.start)>=d&&e.start<=lim).map(e=>({k:e.start+(e.time||''),h:evRow(e,d)})),
     ...periods().filter(p=>p.kind!=='module'?(p.end||p.start)>=d:p.start>d).filter(p=>p.start<=lim).map(p=>({k:p.start+(p.kind==='module'?' 1':' 0'),h:perRow(p,d)}))].sort((a,b)=>a.k<b.k?-1:1).slice(0,5);
@@ -1051,7 +1056,7 @@ function vSet(){
      <div class="fld"><label for="ps">Școala</label><input id="ps" class="in" data-c="school" value="${esc(s.school)}" placeholder="Liceul…"></div></div>`)}
    ${sec('Clase',cs.map(c=>`<button class="li" data-a="classEdit" data-id="${c.id}"><div class="av" style="background:${c.color};color:#0B0C10;font-size:10px">${esc(cShort(c).slice(0,4))}</div><div class="grow"><div class="nm">${cLab(c)}${c.terminal?' <span class="pill" style="font-size:11px">terminală</span>':''}</div><div class="sub">${esc(c.subject||'—')} · ${plural(studentsOf(c.id).length,'elev','elevi')}</div></div><span class="dim">${ic('cr',18)}</span></button>`).join('')+
      `<button class="li" data-a="classEdit"><div class="ico" style="background:var(--card3);color:var(--ac)">${ic('plus',18)}</div><div class="grow nm" style="color:var(--ac)">Adaugă clasă</div></button>`)}
-   ${sec('An școlar',li('school','#5BD38A','Module, vacanțe, zile libere','2026–2027 · vacanța mobilă '+(MOBILE.find(x=>x[0]===s.mobileWeek)||MOBILE[0])[1],'yearEdit')+li('bell','#FFB547','Ore și pauze',`Prima oră ${s.bells.start} · ${s.bells.len} min · pauză ${s.bells.brk} min`,'bells'))}
+   ${sec('An școlar',li('school','#5BD38A','Module, vacanțe, zile libere','2026–2027 · vacanța mobilă '+(MOBILE.find(x=>x[0]===s.mobileWeek)||MOBILE[0])[1],'yearEdit')+li('bell','#FFB547','Ore și pauze',`Prima oră ${s.bells.start} · ${s.bells.len} min · pauză ${s.bells.brk} min`,'bells')+li('tool','#3DD6C6','Programul de practică',(s.pracProg||[]).length?(s.pracProg||[]).map(p=>`${esc(p.cls)} ${p.s}–${p.e}`).join(' · '):'Orele tale în săptămânile de practică','pracEdit'))}
    </div><div class="stack">
    ${sec('Aspect',`<div class="stack" style="padding:14px 0"><div class="seg">${[['dark','Întunecat'],['light','Luminos'],['system','Sistem']].map(([k,n])=>`<button class="${s.theme===k?'on':''}" data-a="theme" data-v="${k}">${n}</button>`).join('')}</div>
      <div class="sw accs" role="radiogroup" aria-label="Culoare de accent">${Object.entries(ACCENTS).map(([k,a])=>`<label title="${a[2]}"><input type="radio" name="acc" value="${k}" data-c="accent" ${s.accent===k?'checked':''} aria-label="${a[2]}"><span style="background:${a[0]}"></span></label>`).join('')}</div></div>`)}
@@ -1676,6 +1681,11 @@ function shBells(){
   return sheetHead('Clopoțel','Ore și pauze')+`<div class="stack"><div class="two">${f('start','Prima oră',b.start,'time')}${f('count','Număr de ore',b.count,'number','min="1" max="12"')}${f('len','Durata orei (min)',b.len,'number','min="20" max="120"')}${f('brk','Pauza (min)',b.brk,'number','min="0" max="60"')}${f('bigAfter','Pauză mare după ora',b.bigAfter,'number','min="0" max="12"')}${f('bigLen','Pauza mare (min)',b.bigLen,'number','min="0" max="60"')}</div>
   <div class="card" style="padding:6px 16px"><div class="list">${B.map(x=>`<div class="li" style="min-height:40px"><div class="grow" style="font-size:14px">Ora ${x.n}</div><div class="tnum muted" style="font-size:14px">${fmtT(x.s)} – ${fmtT(x.e)}</div></div>`).join('')}</div></div></div>`;
 }
+function shPrac(){const P=S.settings.pracProg||[];const names=[...new Set([...Object.keys(PRACT),...live('classes').map(c=>c.name)])].filter(n=>live('classes').some(c=>c.name===n));
+  return sheetHead('Practică','Programul meu')+`<div class="stack"><p class="muted" style="font-size:14px;line-height:1.5;margin:0">În săptămânile de practică ale unei clase, orele ei obișnuite din orar nu mai apar pe Azi. În locul lor apare intervalul de mai jos, dacă e completat.</p>
+  <div class="card" style="padding:6px 14px">${P.length?P.map((p,i)=>`<div class="row" style="gap:8px;padding:6px 0;align-items:flex-end"><div class="fld" style="flex:1.2"><label>Clasa</label><select class="in" data-c="prac" data-i="${i}" data-k="cls">${names.map(n=>`<option ${n===p.cls?'selected':''}>${esc(n)}</option>`).join('')}</select></div><div class="fld" style="flex:1"><label>De la</label><input class="in" type="time" data-c="prac" data-i="${i}" data-k="s" value="${p.s}"></div><div class="fld" style="flex:1"><label>Până la</label><input class="in" type="time" data-c="prac" data-i="${i}" data-k="e" value="${p.e}"></div><button class="round" data-a="pracDel" data-i="${i}" aria-label="Șterge" style="flex:none;margin-bottom:2px">${ic('trash',18)}</button></div>`).join(''):'<p class="dim" style="font-size:14px">Niciun interval.</p>'}</div>
+  <button class="btn" data-a="pracAdd">${ic('plus',18)} Adaugă interval</button>
+  <div class="sub" style="line-height:1.5">Săptămânile de practică: ${Object.entries(PRACT).map(([n,w])=>`${esc(n)}: S${w.join(', S')}`).join(' · ')}</div></div>`}
 function shSync(){
   return sheetHead('Sincronizare','GitHub')+`<form data-f="sync" class="stack"><p class="muted" style="font-size:14px;line-height:1.5;margin:0">Datele se salvează într-un depozit privat GitHub, la fel ca la Bifa. Telefonul și PC-ul folosesc același depozit și aceeași cheie de acces.</p>
   <div class="two"><div class="fld"><label for="go">Utilizator GitHub</label><input id="go" name="owner" class="in" value="${esc(SY.owner)}" autocapitalize="off" autocomplete="off" spellcheck="false" required></div><div class="fld"><label for="gr">Depozit privat</label><input id="gr" name="repo" class="in" value="${esc(SY.repo)}" autocapitalize="off" spellcheck="false" required></div></div>
@@ -1744,6 +1754,9 @@ const A={
   delSlot:d=>{del('slots',d.id);closeSheet()},
   ttDay:d=>{ui.ttDay=+d.d;render(false)},
   bells:()=>openSheet(shBells),
+  pracEdit:()=>openSheet(shPrac),
+  pracAdd:()=>{setS(s=>{s.pracProg=[...(s.pracProg||[]),{cls:Object.keys(PRACT).find(n=>live('classes').some(c=>c.name===n))||'',s:'07:00',e:'13:00'}]});rerenderSheet();render()},
+  pracDel:d=>{setS(s=>{s.pracProg=(s.pracProg||[]).filter((_,i)=>i!==+d.i)});rerenderSheet();render()},
   selDay:d=>{ui.sel=d.d;if(d.d.slice(0,7)!==ui.cal)ui.cal=d.d.slice(0,7);render(false)},
   calMove:d=>{const[y,m]=ui.cal.split('-').map(Number);const x=new Date(y,m-1+ +d.n,1);ui.cal=iso(x).slice(0,7);render(false)},
   calF:d=>{ui.calF=d.f;render(false)},
@@ -1834,6 +1847,7 @@ const CH={
   conduct:el=>{const st=byId('students',el.dataset.id);st.conduct=el.value==='auto'?null:+el.value;upsert('students',st);refresh()},
   snote:el=>{const st=byId('students',el.dataset.id);st.note=el.value.trim();upsert('students',st);render(false)},gd:el=>{ui.gd=el.value||null;rerenderSheet()},
   mobile:el=>{const mw=el.value;setS(s=>s.mobileWeek=mw);const pre=presetPeriods(mw);for(const id of ['m3','vm','m4']){const p=pre.find(x=>x.id===id);const cur=S.periods.find(x=>x.id===id);upsert('periods',{...(cur||p),start:p.start,end:p.end,deleted:false})}rerenderSheet();toast('Vacanța mobilă actualizată')},
+  prac:el=>{const i=+el.dataset.i,k=el.dataset.k;setS(s=>{s.pracProg=(s.pracProg||[]).map((p,j)=>j===i?{...p,[k]:el.value}:p)});render()},
   bell:el=>{const k=el.dataset.k;let v=el.value;if(k!=='start')v=Math.max(0,parseInt(v)||0);if(k==='count')v=Math.min(12,Math.max(1,v));setS(s=>s.bells[k]=v);rerenderSheet()},
 };
 document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(el&&CH[el.dataset.c])CH[el.dataset.c](el);
