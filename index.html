@@ -794,8 +794,8 @@ const avOk=i=>AVATARS[i]&&!(AVATARS[i].k==='img'&&!AVATARS[i].src);
 const meBadge=()=>S.settings.avatar!=null&&avOk(S.settings.avatar)?`<span class="avb">${avatarSvg(S.settings.avatar,44)}</span>`:(S.settings.name?esc(initials(S.settings.name)):ic('user',20));
 
 /* ---------- versiune / actualizare ---------- */
-const APP_VER='5.44';
-const NEWS=['Fișa elevului: absențele din aceeași zi se văd grupate și în ordine, de exemplu „16 dec ×3” · lista de absențe pe discipline e sortată după dată']
+const APP_VER='5.45';
+const NEWS=['De motivat: zilele cu mai multe absențe (ex. 3 ore de practică) arată acum numărul real în tabel, nu „1”, iar totalul de absențe de motivat e corect']
 function checkUpdate(){fetch('./?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}).catch(()=>{})}
 function showUpd(v){const b=$('#upd');b.innerHTML=`<div class="grow"><b>Versiune nouă · ${esc(v)}</b><div class="sub" style="margin:0">Atinge pentru actualizare</div></div><button class="btn sm pri" data-a="doUpd">Actualizează</button>`;b.classList.add('show')}
 
@@ -1072,20 +1072,20 @@ const docsOf=cid=>live('docs').filter(d=>d.classId===cid);
 const MOT_DAYS=6;
 function motivable(){
   const hc=homeroom();if(!hc)return null;const d=today(),lim=addDays(d,-MOT_DAYS),E=S.ecat;const by={};
-  const add=(st,date,subj)=>{const sn=normSub(subj);const o=by[st.id]=by[st.id]||{s:st,items:[]};
-    if(sn&&o.items.some(x=>x.date===date&&normSub(x.subj)&&(normSub(x.subj).includes(sn)||sn.includes(normSub(x.subj)))))return;
+  const add=(st,date,subj,own)=>{const sn=normSub(subj);const o=by[st.id]=by[st.id]||{s:st,items:[]};
+    if(own){const hit=o.items.find(x=>x.src==='e'&&!x.used&&x.date===date&&(!sn||!normSub(x.subj)||normSub(x.subj).includes(sn)||sn.includes(normSub(x.subj))));if(hit){hit.used=true;return}}
     const docs=live('docs').filter(x=>x.studentId===st.id&&x.from&&date>=x.from&&date<=(x.to||x.from));
     if(docs.some(x=>x.inCatalog))return;
     if(docs.length)return;
-    o.items.push({date,subj,left:diffDays(d,addDays(date,MOT_DAYS)),doc:null})};
-  if(E&&E.abs&&E.absDate){for(const sid in E.abs){const st=byId('students',sid);if(!st||st.deleted||st.classId!==hc.id)continue;for(const a of E.abs[sid])if(!a[1]&&a[0]>=lim&&a[0]<=d)add(st,a[0],a[2]||'')}}
+    o.items.push({date,subj,left:diffDays(d,addDays(date,MOT_DAYS)),doc:null,src:own?'c':'e'})};
+  if(E&&E.abs&&E.absDate){for(const sid in E.abs){const st=byId('students',sid);if(!st||st.deleted||st.classId!==hc.id)continue;for(const a of E.abs[sid])if(!a[1]&&a[0]>=lim&&a[0]<=d)add(st,a[0],a[2]||'',false)}}
   else if(E&&E.date&&E.detail){const ey=+E.date.slice(0,4),em=+E.date.slice(5,7),sy=em>=9?ey:ey-1;
     for(const sid in E.detail){const st=byId('students',sid);if(!st||st.deleted||st.classId!==hc.id)continue;
       for(const x of E.detail[sid]){if(!x.a||!(x.n>0))continue;
         const ds=String(x.a).split(',').map(t=>{const[dd,mm]=t.trim().split('.').map(Number);return(!mm||!dd)?null:`${mm>=9?sy:sy+1}-${pad(mm)}-${pad(dd)}`}).filter(Boolean).sort().reverse();
-        ds.slice(0,x.n).forEach(dt=>{if(dt>=lim&&dt<=d)add(st,dt,x.s)})}}}
+        ds.slice(0,x.n).forEach(dt=>{if(dt>=lim&&dt<=d)add(st,dt,x.s,false)})}}}
   for(const a of live('absences')){if(a.motivated||a.date<lim||a.date>d)continue;const c=byId('classes',a.classId);if(!c||c.name!==hc.name)continue;
-    const os=byId('students',a.studentId);const st=c.id===hc.id?os:live('students').find(z=>z.classId===hc.id&&normName(z.name).join(' ')===normName(os?.name).join(' '));if(!st)continue;add(st,a.date,a.subject||c.subject)}
+    const os=byId('students',a.studentId);const st=c.id===hc.id?os:live('students').find(z=>z.classId===hc.id&&normName(z.name).join(' ')===normName(os?.name).join(' '));if(!st)continue;add(st,a.date,a.subject||c.subject,true)}
   const rows=Object.values(by).filter(o=>o.items.length);rows.forEach(o=>o.items.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0));
   rows.sort((a,b)=>a.items[0].left-b.items[0].left||a.s.name.localeCompare(b.s.name,'ro'));
   const total=rows.reduce((n,o)=>n+o.items.length,0);const urgent=rows.length?Math.min(...rows.map(o=>o.items[0].left)):null;
